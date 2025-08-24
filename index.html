@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>英語イディオム暗記アプリ</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="イディオム暗記">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+            touch-action: manipulation;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            font-weight: 600;
+        }
+
+        .mode-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 15px;
+            overflow-x: auto;
+        }
+
+        .mode-tab {
+            flex: 1;
+            padding: 12px 8px;
+            border: none;
+            background: transparent;
+            color: #666;
+            border-radius: 8px;
+            font-size: 0.9em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            min-width: 70px;
+        }
+
+        .mode-tab.active {
+            background: #667eea;
+            color: white;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .progress-card {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 0.9em;
+        }
+
+        .progress-item {
+            text-align: center;
+        }
+
+        .progress-number {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .progress-label {
+            color: #666;
+            margin-top: 2px;
+        }
+
+        .card-container {
+            position: relative;
+            height: 280px;
+            margin-bottom: 25px;
+            perspective: 1000px;
+        }
+
+        .card {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: white;
+            border-radius: 16px;
+            border: 2px solid #e1e8ed;
+            cursor: pointer;
+            transition: all 0.6s;
+            transform-style: preserve-3d;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            border-radius: 16px;
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+            background: linear-gradient(145deg, #e8f4fd, #ffffff);
+        }
+
+        .english-text {
+            font-size: 1.6em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            line-height: 1.3;
+        }
+
+        .japanese-text {
+            font-size: 1.3em;
+            color: #7f8c8d;
+            line-height: 1.4;
+        }
+
+        .flip-hint {
+            margin-top: 20px;
+            color: #aaa;
+            font-size: 0.8em;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: linear-gradient(145deg, #95e1d3, #7fb3d3);
+            color: white;
+            min-height: 50px;
+        }
+
+        .nav-btn:active {
+            transform: scale(0.95);
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .action-btn {
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            min-height: 50px;
+        }
+
+        .btn-difficult {
+            background: linear-gradient(145deg, #ffa726, #ff7043);
+            color: white;
+        }
+
+        .btn-studied {
+            background: linear-gradient(145deg, #66bb6a, #43a047);
+            color: white;
+        }
+
+        .action-btn:active {
+            transform: scale(0.95);
+        }
+
+        .utility-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .utility-btn {
+            padding: 12px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 10px;
+            font-size: 0.9em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .utility-btn:active {
+            background: #667eea;
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #666;
+            padding: 40px 20px;
+        }
+
+        .empty-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .status-indicator {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            z-index: 10;
+        }
+
+        .status-studied {
+            background: #43a047;
+        }
+
+        .status-difficult {
+            background: #ff7043;
+        }
+
+        /* 振動フィードバック用 */
+        .vibrate {
+            animation: vibrate 0.3s;
+        }
+
+        @keyframes vibrate {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-2px); }
+            75% { transform: translateX(2px); }
+        }
+
+        /* スワイプインジケーター */
+        .swipe-indicator {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7em;
+            color: #aaa;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .card:hover .swipe-indicator {
+            opacity: 1;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+                margin: 5px;
+            }
+
+            h1 {
+                font-size: 1.6em;
+            }
+
+            .card-container {
+                height: 240px;
+            }
+
+            .english-text {
+                font-size: 1.4em;
+            }
+
+            .japanese-text {
+                font-size: 1.1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 英語イディオム暗記</h1>
+        
+        <div class="mode-tabs">
+            <button class="mode-tab active" onclick="setMode('all')">全て</button>
+            <button class="mode-tab" onclick="setMode('unstudied')">未学習</button>
+            <button class="mode-tab" onclick="setMode('studied')">学習済み</button>
+            <button class="mode-tab" onclick="setMode('difficult')">難しい</button>
+            <button class="mode-tab" onclick="setMode('random')">ランダム</button>
+        </div>
+
+        <div class="progress-card">
+            <div class="progress-item">
+                <div class="progress-number" id="currentPosition">1</div>
+                <div class="progress-label">現在</div>
+            </div>
+            <div class="progress-item">
+                <div class="progress-number" id="totalCards">58</div>
+                <div class="progress-label">総数</div>
+            </div>
+            <div class="progress-item">
+                <div class="progress-number" id="studiedCount">0</div>
+                <div class="progress-label">学習済み</div>
+            </div>
+            <div class="progress-item">
+                <div class="progress-number" id="difficultCount">0</div>
+                <div class="progress-label">難しい</div>
+            </div>
+        </div>
+
+        <div id="cardArea">
+            <div class="card-container">
+                <div class="card" id="flashcard" onclick="flipCard()">
+                    <div class="status-indicator" id="statusIndicator" style="display: none;"></div>
+                    <div class="card-front">
+                        <div class="english-text" id="englishText">As a matter of fact</div>
+                        <div class="flip-hint">タップで日本語を表示</div>
+                        <div class="swipe-indicator">← スワイプで移動 →</div>
+                    </div>
+                    <div class="card-back">
+                        <div class="japanese-text" id="japaneseText">実際のところ</div>
+                        <div class="flip-hint">タップで英語に戻る</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="nav-btn" onclick="previousCard()">← 前へ</button>
+                <button class="nav-btn" onclick="nextCard()">次へ →</button>
+            </div>
+
+            <div class="action-buttons">
+                <button class="action-btn btn-difficult" onclick="markDifficult()">😰 難しい</button>
+                <button class="action-btn btn-studied" onclick="markStudied()">✅ 覚えた！</button>
+            </div>
+        </div>
+
+        <div class="utility-buttons">
+            <button class="utility-btn" onclick="shuffle()">🔀 シャッフル</button>
+            <button class="utility-btn" onclick="resetProgress()">🔄 リセット</button>
+        </div>
+    </div>
+
+    <script>
+        const idioms = [
+            { english: "As a matter of fact", japanese: "実際のところ" },
+            { english: "At all costs", japanese: "何が何でも" },
+            { english: "Back and forth", japanese: "行ったり来たり" },
+            { english: "Break the news", japanese: "ニュースを伝える" },
+            { english: "Bring up", japanese: "育てる" },
+            { english: "By all means", japanese: "ぜひとも" },
+            { english: "Call it a day", japanese: "今日はこれで終わりにする" },
+            { english: "Come across", japanese: "偶然出会う" },
+            { english: "Come down with", japanese: "病気にかかる" },
+            { english: "Come up with", japanese: "考え出す" },
+            { english: "Cut back on", japanese: "削減する" },
+            { english: "Die down", japanese: "静まる" },
+            { english: "Draw the line", japanese: "線を引く" },
+            { english: "Drop by", japanese: "立ち寄る" },
+            { english: "Fall behind", japanese: "遅れを取る" },
+            { english: "Fall for", japanese: "騙される" },
+            { english: "Feel like", japanese: "〜したい気がする" },
+            { english: "Fill in", japanese: "補う" },
+            { english: "Get along with", japanese: "仲良くやる" },
+            { english: "Get away with", japanese: "〜できる" },
+            { english: "Get rid of", japanese: "取り除く" },
+            { english: "Give in", japanese: "屈する" },
+            { english: "Go ahead", japanese: "どうぞ" },
+            { english: "Grow up", japanese: "成長する" },
+            { english: "Hang on", japanese: "しっかりつかまる" },
+            { english: "Have a blast", japanese: "楽しむ" },
+            { english: "Hit the books", japanese: "勉強する" },
+            { english: "Hold on", japanese: "待つ" },
+            { english: "Keep up with", japanese: "遅れずについて行く" },
+            { english: "Knock it off", japanese: "やめる" },
+            { english: "Let someone down", japanese: "失望させる" },
+            { english: "Look into", japanese: "調査する" },
+            { english: "Make do", japanese: "やりくりする" },
+            { english: "Make up one's mind", japanese: "決心する" },
+            { english: "Pay off", japanese: "利益をもたらす" },
+            { english: "Pull through", japanese: "乗り切る" },
+            { english: "Put up with", japanese: "我慢する" },
+            { english: "Ring a bell", japanese: "ピンとくる" },
+            { english: "Run out of", japanese: "使い果たす" },
+            { english: "Settle down", japanese: "落ち着く" },
+            { english: "Show up", japanese: "現れる" },
+            { english: "Speak up", japanese: "声を大にして言う" },
+            { english: "Stand out", japanese: "目立つ" },
+            { english: "Take after", japanese: "似ている" },
+            { english: "Take it easy", japanese: "慌てないで" },
+            { english: "Take over", japanese: "引き継ぐ" },
+            { english: "Think over", japanese: "よく考える" },
+            { english: "Throw away", japanese: "捨てる" },
+            { english: "Turn down", japanese: "断る" },
+            { english: "Up to date", japanese: "最新の" },
+            { english: "Wake up", japanese: "目を覚ます" },
+            { english: "Watch out for", japanese: "用心する" },
+            { english: "Wear out", japanese: "すり減る" },
+            { english: "Work out", japanese: "解決する" },
+            { english: "Wrap up", japanese: "終える" },
+            { english: "A piece of cake", japanese: "たやすいこと" },
+            { english: "Be about to", japanese: "まさに〜しようとしている" },
+            { english: "Bite one's tongue", japanese: "我慢する" },
+            { english: "Break the ice", japanese: "打ち解ける" },
+            { english: "Give it a shot", japanese: "試してみる" }
+        ];
+
+        let currentIndex = 0;
+        let isFlipped = false;
+        let studiedItems = new Set();
+        let difficultItems = new Set();
+        let currentMode = 'all';
+        let displayedIdioms = [...idioms];
+
+        // ローカルストレージからデータを読み込み
+        function loadProgress() {
+            const savedStudied = localStorage.getItem('idioms_studied');
+            const savedDifficult = localStorage.getItem('idioms_difficult');
+            
+            if (savedStudied) {
+                studiedItems = new Set(JSON.parse(savedStudied));
+            }
+            if (savedDifficult) {
+                difficultItems = new Set(JSON.parse(savedDifficult));
+            }
+        }
+
+        // ローカルストレージにデータを保存
+        function saveProgress() {
+            localStorage.setItem('idioms_studied', JSON.stringify([...studiedItems]));
+            localStorage.setItem('idioms_difficult', JSON.stringify([...difficultItems]));
+        }
+
+        function updateCard() {
+            if (displayedIdioms.length === 0) {
+                showEmptyState();
+                return;
+            }
+
+            const englishText = document.getElementById('englishText');
+            const japaneseText = document.getElementById('japaneseText');
+            const currentIdiom = displayedIdioms[currentIndex];
+            
+            englishText.textContent = currentIdiom.english;
+            japaneseText.textContent = currentIdiom.japanese;
+            
+            // カードをリセット
+            const card = document.getElementById('flashcard');
+            card.classList.remove('flipped');
+            isFlipped = false;
+            
+            // ステータスインジケーター更新
+            updateStatusIndicator(currentIdiom.english);
+            
+            updateProgress();
+        }
+
+        function updateStatusIndicator(englishText) {
+            const indicator = document.getElementById('statusIndicator');
+            
+            if (studiedItems.has(englishText)) {
+                indicator.className = 'status-indicator status-studied';
+                indicator.style.display = 'block';
+            } else if (difficultItems.has(englishText)) {
+                indicator.className = 'status-indicator status-difficult';
+                indicator.style.display = 'block';
+            } else {
+                indicator.style.display = 'none';
+            }
+        }
+
+        function showEmptyState() {
+            const cardArea = document.getElementById('cardArea');
+            cardArea.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">😴</div>
+                    <h3>表示するカードがありません</h3>
+                    <p>他のモードを試すか、「全て」モードに戻ってください</p>
+                </div>
+            `;
+        }
+
+        function restoreCardArea() {
+            const cardArea = document.getElementById('cardArea');
+            cardArea.innerHTML = `
+                <div class="card-container">
+                    <div class="card" id="flashcard" onclick="flipCard()">
+                        <div class="status-indicator" id="statusIndicator" style="display: none;"></div>
+                        <div class="card-front">
+                            <div class="english-text" id="englishText"></div>
+                            <div class="flip-hint">タップで日本語を表示</div>
+                            <div class="swipe-indicator">← スワイプで移動 →</div>
+                        </div>
+                        <div class="card-back">
+                            <div class="japanese-text" id="japaneseText"></div>
+                            <div class="flip-hint">タップで英語に戻る</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="nav-buttons">
+                    <button class="nav-btn" onclick="previousCard()">← 前へ</button>
+                    <button class="nav-btn" onclick="nextCard()">次へ →</button>
+                </div>
+                <div class="action-buttons">
+                    <button class="action-btn btn-difficult" onclick="markDifficult()">😰 難しい</button>
+                    <button class="action-btn btn-studied" onclick="markStudied()">✅ 覚えた！</button>
+                </div>
+            `;
+        }
+
+        function flipCard() {
+            const card = document.getElementById('flashcard');
+            if (card) {
+                card.classList.toggle('flipped');
+                isFlipped = !isFlipped;
+                
+                // 触覚フィードバック（対応デバイスのみ）
+                if (navigator.vibrate) {
+                    navigator.vibrate(50);
+                }
+            }
+        }
+
+        function nextCard() {
+            if (displayedIdioms.length === 0) return;
+            currentIndex = (currentIndex + 1) % displayedIdioms.length;
+            updateCard();
+        }
+
+        function previousCard() {
+            if (displayedIdioms.length === 0) return;
+            currentIndex = currentIndex === 0 ? displayedIdioms.length - 1 : currentIndex - 1;
+            updateCard();
+        }
+
+        function markStudied() {
+            if (displayedIdioms.length === 0) return;
+            
+            const currentIdiom = displayedIdioms[currentIndex].english;
+            studiedItems.add(currentIdiom);
+            difficultItems.delete(currentIdiom); // 難しいから除外
+            saveProgress();
+            
+            // ビジュアルフィードバック
+            const btn = event.target;
+            btn.style.transform = 'scale(0.9)';
+            setTimeout(() => btn.style.transform = 'scale(1)', 150);
+            
+            if (navigator.vibrate) {
+                navigator.vibrate([50, 50, 50]);
+            }
+            
+            updateProgress();
+            
+            // 未学習モードの場合、カードを除外
+            if (currentMode === 'unstudied') {
+                displayedIdioms = idioms.filter(idiom => !studiedItems.has(idiom.english));
+                if (displayedIdioms.length === 0) {
+                    showEmptyState();
+                    return;
+                }
+                if (currentIndex >= displayedIdioms.length) {
+                    currentIndex = 0;
+                }
+                updateCard();
+            } else {
+                nextCard();
+            }
+        }
+
+        function markDifficult() {
+            if (displayedIdioms.length === 0) return;
+            
+            const currentIdiom = displayedIdioms[currentIndex].english;
+            difficultItems.add(currentIdiom);
+            saveProgress();
+            
+            // ビジュアルフィードバック
+            const btn = event.target;
+            btn.style.transform = 'scale(0.9)';
+            setTimeout(() => btn.style.transform = 'scale(1)', 150);
+            
+            if (navigator.vibrate) {
+                navigator.vibrate(100);
+            }
+            
+            updateProgress();
+            nextCard();
+        }
+
+        function shuffle() {
+            for (let i = displayedIdioms.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [displayedIdioms[i], displayedIdioms[j]] = [displayedIdioms[j], displayedIdioms[i]];
+            }
+            currentIndex = 0;
+            updateCard();
+        }
+
+        function resetProgress() {
+            if (confirm('学習進捗をリセットしますか？')) {
+                studiedItems.clear();
+                difficultItems.clear();
+                saveProgress();
+                updateProgress();
+                updateCard();
+                
+                if (navigator.vibrate) {
+                    navigator.vibrate([100, 100, 100]);
+                }
+            }
+        }
+
+        function setMode(mode) {
+            // モードタブの更新
+            document.querySelectorAll('.mode-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            currentMode = mode;
+            
+            switch(mode) {
+                case 'all':
+                    displayedIdioms = [...idioms];
+                    break;
+                case 'unstudied':
+                    displayedIdioms = idioms.filter(idiom => !studiedItems.has(idiom.english));
+                    break;
+                case 'studied':
+                    displayedIdioms = idioms.filter(idiom => studiedItems.has(idiom.english));
+                    break;
+                case 'difficult':
+                    displayedIdioms = idioms.filter(idiom => difficultItems.has(idiom.english));
+                    break;
+                case 'random':
+                    displayedIdioms = [...idioms];
+                    shuffle();
+                    return;
+            }
+            
+            if (displayedIdioms.length === 0) {
+                showEmptyState();
+                updateProgress();
+                return;
+            }
+            
+            restoreCardArea();
+            currentIndex = 0;
+            updateCard();
+        }
+
+        function updateProgress() {
+            document.getElementById('currentPosition').textContent = displayedIdioms.length > 0 ? currentIndex + 1 : 0;
+            document.getElementById('totalCards').textContent = displayedIdioms.length;
+            document.getElementById('studiedCount').textContent = studiedItems.size;
+            document.getElementById('difficultCount').textContent = difficultItems.size;
+        }
+
+        // スワイプ機能
+        let startX = 0;
+        let startY = 0;
+
+        document.addEventListener('touchstart', function(e) {
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+        });
+
+        document.addEventListener('touchend', function(e) {
+            if (!startX || !startY) return;
+            
+            const endX = e.changedTouches[0].clientX;
+            const endY = e.changedTouches[0].clientY;
+            
+            const diffX = startX - endX;
+            const diffY = startY - endY;
+            
+            // 縦方向のスワイプは無視
+            if (Math.abs(diffY) > Math.abs(diffX)) return;
+            
+            // 最小スワイプ距離
+            if (Math.abs(diffX) < 50) return;
+            
+            if (diffX > 0) {
+                // 左スワイプ = 次へ
+                nextCard();
+            } else {
+                // 右スワイプ = 前へ
+                previousCard();
+            }
+            
+            startX = 0;
+            startY = 0;
+        });
+
+        // キーボードショートカット
+        document.addEventListener('keydown', function(e) {
+            switch(e.key) {
+                case ' ':
+                case 'Enter':
+                    e.preventDefault();
+                    flipCard();
+                    break;
+                case 'ArrowLeft':
+                    e.preventDefault();
+                    previousCard();
+                    break;
+                case 'ArrowRight':
+                    e.preventDefault();
+                    nextCard();
+                    break;
+                case '1':
+                    e.preventDefault();
+                    markDifficult();
+                    break;
+                case '2':
+                    e.preventDefault();
+                    markStudied();
+                    break;
+            }
+        });
+
+        // 初期化
+        loadProgress();
+        updateCard();
+    </script>
+</body>
+</html>
